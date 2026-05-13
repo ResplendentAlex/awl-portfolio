@@ -11,7 +11,7 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "lucide-react": "^0.555.0",
-    "next": "16.0.1",
+    "next": "16.0.10",
     "next-video": "^2.5.1",
     "nextjs-simple-typewriter": "5.2.2",
     "react": "19.2.0",
