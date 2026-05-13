@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "kenney_tiny-dungeon/**",
+    "0x72_16x16DungeonTileset.v5/**",
   ]),
 ]);
 
