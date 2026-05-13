@@ -1,12 +1,77 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Menu } from "lucide-react";
 import DungeonView from "./DungeonView";
 import MinimalistView from "./MinimalistView";
 import ModalOverlay from "./ModalOverlay";
 import { PortfolioProvider, usePortfolio } from "./PortfolioContext";
 import Sidebar from "./Sidebar";
+
+function LoadingScreen() {
+  const [isVisible, setIsVisible] = useState(false);
+  const [isFilling, setIsFilling] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setIsVisible(true);
+      window.requestAnimationFrame(() => setIsFilling(true));
+    });
+    const exitTimeout = window.setTimeout(() => {
+      setIsExiting(true);
+    }, 1500);
+    const removeTimeout = window.setTimeout(() => {
+      setIsVisible(false);
+    }, 2200);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(exitTimeout);
+      window.clearTimeout(removeTimeout);
+    };
+  }, []);
+
+  if (!isVisible) return null;
+
+  return (
+    <div
+      className={[
+        "fixed inset-0 z-[80] flex items-center justify-center bg-slate-950 text-white transition-transform duration-700 ease-in-out",
+        isExiting ? "-translate-y-full" : "translate-y-0",
+      ].join(" ")}
+      role="status"
+      aria-live="polite"
+      aria-label="Loading portfolio"
+    >
+      <div className="flex flex-col items-center gap-5">
+        <div className="relative h-28 w-28">
+          <div className="absolute inset-0 rounded-full bg-emerald-300/25 blur-2xl" />
+          <Image
+            src="/sparkle.jpg"
+            alt=""
+            fill
+            sizes="112px"
+            priority
+            className="relative rounded-2xl object-cover shadow-2xl shadow-emerald-950/60"
+          />
+        </div>
+        <div className="h-1 w-40 overflow-hidden rounded-full bg-white/10">
+          <div
+            className={[
+              "h-full rounded-full bg-emerald-300 transition-[width] duration-[1400ms] ease-out",
+              isFilling ? "w-full" : "w-0",
+            ].join(" ")}
+          />
+        </div>
+        <p className="text-sm font-bold uppercase tracking-[0.24em] text-emerald-200">
+          Loading Portfolio
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function PortfolioExperience() {
   const { viewMode } = usePortfolio();
@@ -35,6 +100,7 @@ function PortfolioExperience() {
         {viewMode === "interactive" ? <DungeonView /> : <MinimalistView />}
       </main>
       <ModalOverlay />
+      <LoadingScreen />
     </div>
   );
 }
